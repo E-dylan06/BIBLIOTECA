@@ -201,8 +201,6 @@ class CatalogoFrame(ctk.CTkFrame):
         cat_names = [c.nombre_categoria for c in cats]
         cb_cat = SearchableComboBox(scroll, values=cat_names, placeholder_text="Buscar categoría...")
         cb_cat.pack(fill="x", pady=(0, 6))
-        if cat_names:
-            cb_cat.set(cat_names[0])
 
         # Editorial
         ctk.CTkLabel(scroll, text="Editorial *:", anchor="w").pack(fill="x", pady=(4, 2))
@@ -210,8 +208,6 @@ class CatalogoFrame(ctk.CTkFrame):
         edit_names = [e.nombre_editorial for e in edits]
         cb_edit = SearchableComboBox(scroll, values=edit_names, placeholder_text="Buscar editorial...")
         cb_edit.pack(fill="x", pady=(0, 6))
-        if edit_names:
-            cb_edit.set(edit_names[0])
 
         # Idioma
         ctk.CTkLabel(scroll, text="Idioma *:", anchor="w").pack(fill="x", pady=(4, 2))
@@ -219,8 +215,6 @@ class CatalogoFrame(ctk.CTkFrame):
         idioma_names = [i.nombre_idioma for i in idiomas]
         cb_idioma = SearchableComboBox(scroll, values=idioma_names, placeholder_text="Buscar idioma...")
         cb_idioma.pack(fill="x", pady=(0, 6))
-        if idioma_names:
-            cb_idioma.set(idioma_names[0])
 
         # Autor Principal
         ctk.CTkLabel(scroll, text="Autor Principal *:", anchor="w").pack(fill="x", pady=(4, 2))
@@ -228,8 +222,6 @@ class CatalogoFrame(ctk.CTkFrame):
         autor_names = [a.nombre_completo for a in autores]
         cb_autor = SearchableComboBox(scroll, values=autor_names, placeholder_text="Buscar autor...")
         cb_autor.pack(fill="x", pady=(0, 6))
-        if autor_names:
-            cb_autor.set(autor_names[0])
 
         # ISBN con opción de autogenerar
         isbn_frame = ctk.CTkFrame(scroll, fg_color="transparent")
@@ -344,8 +336,6 @@ class CatalogoFrame(ctk.CTkFrame):
         ed_displays = [e["display"] for e in ediciones]
         cb_ed = SearchableComboBox(frame, values=ed_displays, placeholder_text="Escriba título, ISBN o editorial...", width=460)
         cb_ed.pack(fill="x", pady=(0, 8))
-        if ed_displays:
-            cb_ed.set(ed_displays[0])
 
         # Código de Ejemplar
         ctk.CTkLabel(frame, text="Código Único de Ejemplar (ej. EJ-0010) *:", anchor="w").pack(fill="x", pady=(4, 2))
@@ -363,8 +353,6 @@ class CatalogoFrame(ctk.CTkFrame):
         est_names = [e.nombre_estado for e in estados]
         cb_est = SearchableComboBox(frame, values=est_names, placeholder_text="Seleccione estado...")
         cb_est.pack(fill="x", pady=(0, 8))
-        if "Disponible" in est_names:
-            cb_est.set("Disponible")
 
         # Observación
         ctk.CTkLabel(frame, text="Observación Física / Deterioro:", anchor="w").pack(fill="x", pady=(4, 2))

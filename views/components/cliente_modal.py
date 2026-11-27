@@ -90,8 +90,6 @@ class ClienteFormModal(ctk.CTkToplevel):
         self.cb_est.pack(fill="x", pady=(0, 14))
         if self.is_edit and self.data and self.data.get("Estado"):
             self.cb_est.set(str(self.data.get("Estado")))
-        elif "Habilitado" in est_names:
-            self.cb_est.set("Habilitado")
 
         btn_action = ctk.CTkButton(
             self,
@@ -110,6 +108,8 @@ class ClienteFormModal(ctk.CTkToplevel):
         correo_val = self.entry_correo.get().strip()
 
         est_sel = self.cb_est.get()
+        if not est_sel and not self.is_edit:
+            est_sel = "Habilitado"
         id_estado = next((e.id_estado for e in self.estados if e.nombre_estado == est_sel), 10)
 
         if self.is_edit:

@@ -14,6 +14,7 @@ class SearchableComboBox(ctk.CTkFrame):
         self,
         master,
         values: Optional[List[str]] = None,
+        default_value: Optional[str] = None,
         command: Optional[Callable[[str], None]] = None,
         placeholder_text: str = "Buscar o seleccionar...",
         width: int = 240,
@@ -70,8 +71,17 @@ class SearchableComboBox(ctk.CTkFrame):
         self.entry.bind("<Return>", self._on_enter)
         self.entry.bind("<Escape>", lambda e: self._close_popup())
 
-        if self._values:
-            self.set(self._values[0])
+        # Por defecto los campos de búsqueda inician LIMPIOS mostrando su placeholder.
+        # Si se especifica default_value explícitamente, se establece aquí.
+        if default_value is not None:
+            self.set(default_value)
+
+    def clear(self):
+        """Limpia el campo de texto y restablece la lista de opciones."""
+        self.entry.delete(0, "end")
+        self._filtered_values = list(self._values)
+        if self._popup and self._popup.winfo_exists():
+            self._populate_popup_items()
 
     def configure(self, **kwargs):
         if "values" in kwargs:

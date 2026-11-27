@@ -200,8 +200,6 @@ class PrestamosFrame(ctk.CTkFrame):
         cli_displays = [c["display"] for c in clientes]
         cb_cli = SearchableComboBox(frame, values=cli_displays, placeholder_text="Escriba DNI o nombre del lector...", width=480)
         cb_cli.pack(fill="x", pady=(0, 2))
-        if cli_displays:
-            cb_cli.set(cli_displays[0])
 
         lbl_hint_cli = ctk.CTkLabel(
             frame,
@@ -218,8 +216,6 @@ class PrestamosFrame(ctk.CTkFrame):
         ej_displays = [e["display"] for e in ejemplares]
         cb_ej = SearchableComboBox(frame, values=ej_displays, placeholder_text="Escriba código EJ-XXXX o título...", width=480)
         cb_ej.pack(fill="x", pady=(0, 8))
-        if ej_displays:
-            cb_ej.set(ej_displays[0])
 
         # Plazo en días
         ctk.CTkLabel(frame, text="Plazo del Préstamo (Días) *:", anchor="w").pack(fill="x", pady=(4, 2))
