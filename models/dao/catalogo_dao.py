@@ -53,6 +53,13 @@ class CatalogoDAO(BaseDAO):
         sql += " ORDER BY Titulo, NumeroEdicion;"
         return self.query_df(sql, params if params else None)
 
+    def existe_isbn(self, isbn: str) -> bool:
+        """Verifica si un ISBN ya está registrado en la base de datos."""
+        clean = isbn.replace("-", "").replace(" ", "").strip()
+        sql = "SELECT 1 FROM dbo.LibroEdiciones WHERE REPLACE(REPLACE(ISBN, '-', ''), ' ', '') = ?;"
+        row = self.fetch_one(sql, (clean,))
+        return row is not None
+
     def get_libros(self) -> List[Libro]:
         sql = """
             SELECT l.IdLibro, l.Titulo, l.IdCategoria, c.NombreCategoria, l.FechaRegistro

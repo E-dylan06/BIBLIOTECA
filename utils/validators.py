@@ -24,13 +24,15 @@ class Validators:
 
     @staticmethod
     def validate_isbn(isbn: str) -> Tuple[bool, str]:
-        """Valida formato general de ISBN (10 o 13 caracteres con posibles guiones)."""
+        """Valida formato general de ISBN (10 o 13 dígitos, o códigos bibliográficos de prueba)."""
         isbn = (isbn or "").strip()
         if not isbn:
             return False, "El ISBN es obligatorio."
+        if len(isbn) > 20:
+            return False, "El ISBN no puede exceder los 20 caracteres (límite de base de datos)."
         clean = isbn.replace("-", "").replace(" ", "")
-        if len(clean) not in (10, 13) or not re.match(r"^[0-9Xx]+$", clean):
-            return False, "El ISBN debe tener 10 o 13 dígitos válidos."
+        if len(clean) < 8 or len(clean) > 18 or not re.match(r"^[0-9A-Za-z]+$", clean):
+            return False, "El ISBN debe tener entre 8 y 18 dígitos o caracteres válidos (ej. 978-0134757599)."
         return True, ""
 
     @staticmethod

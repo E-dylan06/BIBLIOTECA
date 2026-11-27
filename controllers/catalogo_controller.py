@@ -65,6 +65,9 @@ class CatalogoController:
         if not ok:
             return False, msg
 
+        if self.catalogo_dao.existe_isbn(isbn):
+            return False, f"El ISBN '{isbn}' ya se encuentra registrado en el sistema para otra edición."
+
         ok, msg = Validators.validate_positive_int(anio_publicacion_str, "Año de Publicación")
         if not ok:
             return False, msg

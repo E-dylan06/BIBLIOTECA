@@ -169,7 +169,8 @@ class CatalogoFrame(ctk.CTkFrame):
     def _open_nuevo_libro_modal(self):
         modal = ctk.CTkToplevel(self)
         modal.title("Registrar Nueva Obra y Edición Comercial")
-        modal.geometry("560x650")
+        modal.geometry("580x680")
+        modal.minsize(500, 600)
         modal.grab_set()
 
         modal.grid_columnconfigure(0, weight=1)
@@ -181,12 +182,12 @@ class CatalogoFrame(ctk.CTkFrame):
         )
         lbl_modal_title.pack(pady=(16, 12))
 
-        scroll = ctk.CTkScrollableFrame(modal, width=500, height=500)
+        scroll = ctk.CTkScrollableFrame(modal, width=520, height=520)
         scroll.pack(fill="both", expand=True, padx=20, pady=(0, 10))
 
         # Título
         ctk.CTkLabel(scroll, text="Título de la Obra *:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_titulo = ctk.CTkEntry(scroll, placeholder_text="ej. Código Limpio")
+        entry_titulo = ctk.CTkEntry(scroll, placeholder_text="ej. Algoritmos y Estructuras de Datos")
         entry_titulo.pack(fill="x", pady=(0, 6))
 
         # Categoría
@@ -225,9 +226,30 @@ class CatalogoFrame(ctk.CTkFrame):
         if autor_names:
             cb_autor.set(autor_names[0])
 
-        # ISBN
-        ctk.CTkLabel(scroll, text="ISBN (10 o 13 dígitos) *:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_isbn = ctk.CTkEntry(scroll, placeholder_text="ej. 978-0132350884")
+        # ISBN con opción de autogenerar
+        isbn_frame = ctk.CTkFrame(scroll, fg_color="transparent")
+        isbn_frame.pack(fill="x", pady=(4, 2))
+        ctk.CTkLabel(isbn_frame, text="ISBN *:", anchor="w").pack(side="left")
+
+        def _generar_isbn_demo():
+            import random
+            nuevo_isbn = f"978-{random.randint(100, 999)}-{random.randint(1000, 9999)}-{random.randint(1, 9)}"
+            entry_isbn.delete(0, "end")
+            entry_isbn.insert(0, nuevo_isbn)
+
+        btn_rnd_isbn = ctk.CTkButton(
+            isbn_frame,
+            text="🎲 Generar ISBN",
+            width=110,
+            height=22,
+            font=ctk.CTkFont(size=10),
+            fg_color="#374151",
+            hover_color="#4B5563",
+            command=_generar_isbn_demo,
+        )
+        btn_rnd_isbn.pack(side="right")
+
+        entry_isbn = ctk.CTkEntry(scroll, placeholder_text="ej. 978-6070732890")
         entry_isbn.pack(fill="x", pady=(0, 6))
 
         # Número de Edición
