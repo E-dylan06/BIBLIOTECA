@@ -6,6 +6,7 @@ import pandas as pd
 from controllers.reporte_controller import ReporteController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
+from views.components.searchable_combobox import SearchableComboBox
 
 
 class ReportesFrame(ctk.CTkFrame):
@@ -62,12 +63,12 @@ class ReportesFrame(ctk.CTkFrame):
         lbl_tipo = ctk.CTkLabel(controls, text="Tipo de Reporte:", font=ctk.CTkFont(weight="bold"))
         lbl_tipo.grid(row=0, column=0, padx=(12, 4), pady=10)
 
-        self.cb_reporte = ctk.CTkComboBox(
+        self.cb_reporte = SearchableComboBox(
             controls,
             values=list(self.REPORTES_MAP.keys()),
             command=lambda v: self._cargar_reporte_seleccionado(),
             width=320,
-            state="readonly",
+            placeholder_text="Escriba o seleccione reporte...",
         )
         self.cb_reporte.grid(row=0, column=1, padx=4, pady=10)
         self.cb_reporte.set("Catálogo General y Stock de Ejemplares")

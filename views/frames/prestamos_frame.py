@@ -5,6 +5,7 @@ from controllers.catalogo_controller import CatalogoController
 from controllers.cliente_controller import ClienteController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
+from views.components.searchable_combobox import SearchableComboBox
 
 
 class PrestamosFrame(ctk.CTkFrame):
@@ -147,20 +148,20 @@ class PrestamosFrame(ctk.CTkFrame):
         frame = ctk.CTkFrame(modal, fg_color="transparent")
         frame.pack(fill="both", expand=True, padx=24, pady=6)
 
-        # Lector
+        # Lector con búsqueda
         ctk.CTkLabel(frame, text="Seleccione Lector (Cliente) *:", anchor="w").pack(fill="x", pady=(4, 2))
         clientes = self.cliente_ctrl.get_clientes_lookup()
         cli_displays = [c["display"] for c in clientes]
-        cb_cli = ctk.CTkComboBox(frame, values=cli_displays, state="readonly", width=480)
+        cb_cli = SearchableComboBox(frame, values=cli_displays, placeholder_text="Escriba DNI o nombre del lector...", width=480)
         cb_cli.pack(fill="x", pady=(0, 8))
         if cli_displays:
             cb_cli.set(cli_displays[0])
 
-        # Ejemplar Físico
+        # Ejemplar Físico con búsqueda
         ctk.CTkLabel(frame, text="Seleccione Ejemplar Físico Disponible *:", anchor="w").pack(fill="x", pady=(4, 2))
         ejemplares = self.catalogo_ctrl.get_ejemplares_disponibles()
         ej_displays = [e["display"] for e in ejemplares]
-        cb_ej = ctk.CTkComboBox(frame, values=ej_displays, state="readonly", width=480)
+        cb_ej = SearchableComboBox(frame, values=ej_displays, placeholder_text="Escriba código EJ-XXXX o título...", width=480)
         cb_ej.pack(fill="x", pady=(0, 8))
         if ej_displays:
             cb_ej.set(ej_displays[0])

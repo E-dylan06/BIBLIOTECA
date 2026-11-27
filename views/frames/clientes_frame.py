@@ -2,6 +2,7 @@ import customtkinter as ctk
 from controllers.cliente_controller import ClienteController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
+from views.components.searchable_combobox import SearchableComboBox
 
 
 class ClientesFrame(ctk.CTkFrame):
@@ -220,11 +221,11 @@ class ClientesFrame(ctk.CTkFrame):
             entry_correo.insert(0, str(data.get("Correo")))
         entry_correo.pack(fill="x", pady=(0, 6))
 
-        # Estado
+        # Estado con búsqueda
         ctk.CTkLabel(frame, text="Estado del Lector *:", anchor="w").pack(fill="x", pady=(4, 2))
         estados = self.cliente_ctrl.get_estados_clientes()
         est_names = [e.nombre_estado for e in estados]
-        cb_est = ctk.CTkComboBox(frame, values=est_names, state="readonly")
+        cb_est = SearchableComboBox(frame, values=est_names, placeholder_text="Seleccione estado...")
         cb_est.pack(fill="x", pady=(0, 14))
         if is_edit and data and data.get("Estado"):
             cb_est.set(str(data.get("Estado")))

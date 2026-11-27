@@ -5,6 +5,7 @@ from typing import Optional
 from controllers.catalogo_controller import CatalogoController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
+from views.components.searchable_combobox import SearchableComboBox
 
 
 class CatalogoFrame(ctk.CTkFrame):
@@ -87,16 +88,16 @@ class CatalogoFrame(ctk.CTkFrame):
         self.entry_search.grid(row=0, column=1, sticky="ew", padx=4, pady=10)
         self.entry_search.bind("<Return>", lambda e: self.refresh_catalogo())
 
-        # Selector de Categorías
+        # Selector de Categorías con búsqueda
         lbl_cat = ctk.CTkLabel(filter_bar, text="Categoría:", font=ctk.CTkFont(weight="bold"))
         lbl_cat.grid(row=0, column=2, padx=(12, 4), pady=10)
 
-        self.cb_categoria = ctk.CTkComboBox(
+        self.cb_categoria = SearchableComboBox(
             filter_bar,
             values=["Todas las Categorías"],
             command=lambda v: self.refresh_catalogo(),
             width=200,
-            state="readonly",
+            placeholder_text="Filtrar categoría...",
         )
         self.cb_categoria.grid(row=0, column=3, padx=4, pady=10)
 
@@ -198,7 +199,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(scroll, text="Categoría *:", anchor="w").pack(fill="x", pady=(4, 2))
         cats = self.catalogo_ctrl.get_categorias()
         cat_names = [c.nombre_categoria for c in cats]
-        cb_cat = ctk.CTkComboBox(scroll, values=cat_names, state="readonly")
+        cb_cat = SearchableComboBox(scroll, values=cat_names, placeholder_text="Buscar categoría...")
         cb_cat.pack(fill="x", pady=(0, 6))
         if cat_names:
             cb_cat.set(cat_names[0])
@@ -207,7 +208,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(scroll, text="Editorial *:", anchor="w").pack(fill="x", pady=(4, 2))
         edits = self.catalogo_ctrl.get_editoriales()
         edit_names = [e.nombre_editorial for e in edits]
-        cb_edit = ctk.CTkComboBox(scroll, values=edit_names, state="readonly")
+        cb_edit = SearchableComboBox(scroll, values=edit_names, placeholder_text="Buscar editorial...")
         cb_edit.pack(fill="x", pady=(0, 6))
         if edit_names:
             cb_edit.set(edit_names[0])
@@ -216,7 +217,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(scroll, text="Idioma *:", anchor="w").pack(fill="x", pady=(4, 2))
         idiomas = self.catalogo_ctrl.get_idiomas()
         idioma_names = [i.nombre_idioma for i in idiomas]
-        cb_idioma = ctk.CTkComboBox(scroll, values=idioma_names, state="readonly")
+        cb_idioma = SearchableComboBox(scroll, values=idioma_names, placeholder_text="Buscar idioma...")
         cb_idioma.pack(fill="x", pady=(0, 6))
         if idioma_names:
             cb_idioma.set(idioma_names[0])
@@ -225,7 +226,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(scroll, text="Autor Principal *:", anchor="w").pack(fill="x", pady=(4, 2))
         autores = self.catalogo_ctrl.get_autores()
         autor_names = [a.nombre_completo for a in autores]
-        cb_autor = ctk.CTkComboBox(scroll, values=autor_names, state="readonly")
+        cb_autor = SearchableComboBox(scroll, values=autor_names, placeholder_text="Buscar autor...")
         cb_autor.pack(fill="x", pady=(0, 6))
         if autor_names:
             cb_autor.set(autor_names[0])
@@ -337,11 +338,11 @@ class CatalogoFrame(ctk.CTkFrame):
         frame = ctk.CTkFrame(modal, fg_color="transparent")
         frame.pack(fill="both", expand=True, padx=24, pady=10)
 
-        # Edición a asociar
+        # Edición a asociar con búsqueda
         ctk.CTkLabel(frame, text="Seleccione Edición / Obra *:", anchor="w").pack(fill="x", pady=(4, 2))
         ediciones = self.catalogo_ctrl.get_ediciones_lookup()
         ed_displays = [e["display"] for e in ediciones]
-        cb_ed = ctk.CTkComboBox(frame, values=ed_displays, state="readonly", width=460)
+        cb_ed = SearchableComboBox(frame, values=ed_displays, placeholder_text="Escriba título, ISBN o editorial...", width=460)
         cb_ed.pack(fill="x", pady=(0, 8))
         if ed_displays:
             cb_ed.set(ed_displays[0])
@@ -360,7 +361,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(frame, text="Estado Físico Inicial *:", anchor="w").pack(fill="x", pady=(4, 2))
         estados = self.catalogo_ctrl.get_estados_ejemplares()
         est_names = [e.nombre_estado for e in estados]
-        cb_est = ctk.CTkComboBox(frame, values=est_names, state="readonly")
+        cb_est = SearchableComboBox(frame, values=est_names, placeholder_text="Seleccione estado...")
         cb_est.pack(fill="x", pady=(0, 8))
         if "Disponible" in est_names:
             cb_est.set("Disponible")
@@ -441,7 +442,7 @@ class CatalogoFrame(ctk.CTkFrame):
         ctk.CTkLabel(frame, text="Nuevo Estado Físico *:", anchor="w").pack(fill="x", pady=(4, 2))
         estados = self.catalogo_ctrl.get_estados_ejemplares()
         est_names = [e.nombre_estado for e in estados]
-        cb_est = ctk.CTkComboBox(frame, values=est_names, state="readonly")
+        cb_est = SearchableComboBox(frame, values=est_names, placeholder_text="Seleccione estado...")
         cb_est.pack(fill="x", pady=(0, 10))
 
         estado_actual = selected.get("EstadoFisico", "")
