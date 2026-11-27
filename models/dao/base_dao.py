@@ -52,11 +52,17 @@ class BaseDAO:
 
     def execute_scalar_insert(self, sql: str, params: Optional[tuple] = None) -> int:
         """Ejecuta un INSERT con SCOPE_IDENTITY() y retorna el ID autogenerado."""
-        full_sql = f"{sql}; SELECT SCOPE_IDENTITY();"
+        cleaned_sql = sql.strip().rstrip(";")
+        full_sql = f"SET NOCOUNT ON; {cleaned_sql}; SELECT SCOPE_IDENTITY();"
         with self.db.session() as cursor:
             if params:
                 cursor.execute(full_sql, params)
             else:
                 cursor.execute(full_sql)
-            row = cursor.fetchone()
+            
+            # Asegurar posicionamiento sobre el conjunto de resultados
+            while cursor.description is None:
+                if not cursor.nextset():
+                    break
+            row = cursor.fetchone() if cursor.description is not None else None
             return int(row[0]) if row and row[0] is not None else 0
