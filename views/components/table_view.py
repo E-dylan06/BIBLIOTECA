@@ -114,19 +114,28 @@ class TableView(ctk.CTkFrame):
         for col in cols:
             self.tree.heading(col, text=col, anchor="center")
             width = 130
+            anchor = "w"
             if col_widths and col in col_widths:
                 width = col_widths[col]
+            elif col in ("N°", "#"):
+                width = 55
+                anchor = "center"
             elif "ID" in col.upper():
                 width = 70
+                anchor = "center"
             elif "DNI" in col.upper():
                 width = 90
+                anchor = "center"
+            elif col in ("TotalEjemplaresFisicos", "Disponibles", "Prestados", "NoOperativos"):
+                width = 95
+                anchor = "center"
             elif "TITULO" in col.upper() or "LIBRO" in col.upper():
                 width = 240
             elif "AUTOR" in col.upper():
                 width = 180
             elif "EDICION" in col.upper() or "ISBN" in col.upper():
                 width = 130
-            self.tree.column(col, width=width, anchor="w")
+            self.tree.column(col, width=width, anchor=anchor)
 
         for idx, row in self._current_df.iterrows():
             tag = "even" if idx % 2 == 0 else "odd"
