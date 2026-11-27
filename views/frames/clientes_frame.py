@@ -169,7 +169,8 @@ class ClientesFrame(ctk.CTkFrame):
     def _open_cliente_form_modal(self, is_edit: bool, data: dict = None):
         modal = ctk.CTkToplevel(self)
         modal.title("Editar Lector" if is_edit else "Registrar Nuevo Lector")
-        modal.geometry("460x480")
+        modal.geometry("480x560")
+        modal.minsize(450, 520)
         modal.grab_set()
 
         lbl_modal = ctk.CTkLabel(

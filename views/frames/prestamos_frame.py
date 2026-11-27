@@ -135,7 +135,8 @@ class PrestamosFrame(ctk.CTkFrame):
     def _open_nuevo_prestamo_modal(self):
         modal = ctk.CTkToplevel(self)
         modal.title("Registrar Salida de Préstamo")
-        modal.geometry("540x520")
+        modal.geometry("540x580")
+        modal.minsize(500, 540)
         modal.grab_set()
 
         lbl_modal = ctk.CTkLabel(
@@ -244,7 +245,8 @@ class PrestamosFrame(ctk.CTkFrame):
 
         modal = ctk.CTkToplevel(self)
         modal.title("Registrar Devolución de Ejemplar")
-        modal.geometry("480x360")
+        modal.geometry("480x420")
+        modal.minsize(450, 380)
         modal.grab_set()
 
         lbl_modal = ctk.CTkLabel(

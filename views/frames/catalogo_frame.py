@@ -299,7 +299,8 @@ class CatalogoFrame(ctk.CTkFrame):
     def _open_nuevo_ejemplar_modal(self):
         modal = ctk.CTkToplevel(self)
         modal.title("Registrar Nuevo Ejemplar Físico (Copia)")
-        modal.geometry("520x450")
+        modal.geometry("520x520")
+        modal.minsize(480, 480)
         modal.grab_set()
 
         lbl_modal = ctk.CTkLabel(
@@ -396,7 +397,8 @@ class CatalogoFrame(ctk.CTkFrame):
 
         modal = ctk.CTkToplevel(self)
         modal.title("Modificar Estado Físico del Ejemplar")
-        modal.geometry("450x360")
+        modal.geometry("460x420")
+        modal.minsize(420, 380)
         modal.grab_set()
 
         lbl_info = ctk.CTkLabel(
