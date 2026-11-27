@@ -6,6 +6,7 @@ from controllers.cliente_controller import ClienteController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
 from views.components.searchable_combobox import SearchableComboBox
+from views.components.cliente_modal import ClienteFormModal
 
 
 class PrestamosFrame(ctk.CTkFrame):
@@ -136,8 +137,8 @@ class PrestamosFrame(ctk.CTkFrame):
     def _open_nuevo_prestamo_modal(self):
         modal = ctk.CTkToplevel(self)
         modal.title("Registrar Salida de Préstamo")
-        modal.geometry("540x580")
-        modal.minsize(500, 540)
+        modal.geometry("540x620")
+        modal.minsize(500, 560)
         modal.grab_set()
 
         lbl_modal = ctk.CTkLabel(
@@ -148,14 +149,68 @@ class PrestamosFrame(ctk.CTkFrame):
         frame = ctk.CTkFrame(modal, fg_color="transparent")
         frame.pack(fill="both", expand=True, padx=24, pady=6)
 
-        # Lector con búsqueda
-        ctk.CTkLabel(frame, text="Seleccione Lector (Cliente) *:", anchor="w").pack(fill="x", pady=(4, 2))
+        # Cabecera de Lector con botón para registrar nuevo lector si no está registrado
+        cli_header = ctk.CTkFrame(frame, fg_color="transparent")
+        cli_header.pack(fill="x", pady=(4, 2))
+        cli_header.grid_columnconfigure(0, weight=1)
+
+        ctk.CTkLabel(
+            cli_header,
+            text="Seleccione Lector (Cliente) *:",
+            font=ctk.CTkFont(size=13, weight="bold"),
+            anchor="w",
+        ).grid(row=0, column=0, sticky="w")
+
+        def _on_nuevo_cliente_creado(nuevo_dni: str = ""):
+            nonlocal clientes
+            clientes = self.cliente_ctrl.get_clientes_lookup()
+            cli_displays = [c["display"] for c in clientes]
+            cb_cli.configure(values=cli_displays)
+
+            if nuevo_dni:
+                match = next((c["display"] for c in clientes if nuevo_dni in c["display"]), None)
+                if match:
+                    cb_cli.set(match)
+                elif cli_displays:
+                    cb_cli.set(cli_displays[-1])
+            elif cli_displays:
+                cb_cli.set(cli_displays[-1])
+
+        def _abrir_modal_agregar_cliente():
+            ClienteFormModal(
+                modal,
+                cliente_ctrl=self.cliente_ctrl,
+                is_edit=False,
+                on_success=_on_nuevo_cliente_creado,
+            )
+
+        btn_add_cliente = ctk.CTkButton(
+            cli_header,
+            text="+ Agregar Nuevo Lector",
+            width=150,
+            height=26,
+            font=ctk.CTkFont(size=11, weight="bold"),
+            fg_color="#10B981",
+            hover_color="#059669",
+            command=_abrir_modal_agregar_cliente,
+        )
+        btn_add_cliente.grid(row=0, column=1, sticky="e")
+
         clientes = self.cliente_ctrl.get_clientes_lookup()
         cli_displays = [c["display"] for c in clientes]
         cb_cli = SearchableComboBox(frame, values=cli_displays, placeholder_text="Escriba DNI o nombre del lector...", width=480)
-        cb_cli.pack(fill="x", pady=(0, 8))
+        cb_cli.pack(fill="x", pady=(0, 2))
         if cli_displays:
             cb_cli.set(cli_displays[0])
+
+        lbl_hint_cli = ctk.CTkLabel(
+            frame,
+            text="💡 ¿No encuentras al lector? Haz clic en '+ Agregar Nuevo Lector' para registrarlo al instante.",
+            font=ctk.CTkFont(size=11),
+            text_color="#9CA3AF",
+            anchor="w",
+        )
+        lbl_hint_cli.pack(fill="x", pady=(0, 8))
 
         # Ejemplar Físico con búsqueda
         ctk.CTkLabel(frame, text="Seleccione Ejemplar Físico Disponible *:", anchor="w").pack(fill="x", pady=(4, 2))

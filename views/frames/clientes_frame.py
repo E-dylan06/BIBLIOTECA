@@ -3,6 +3,7 @@ from controllers.cliente_controller import ClienteController
 from views.components.table_view import TableView
 from views.components.alerts import Alerts
 from views.components.searchable_combobox import SearchableComboBox
+from views.components.cliente_modal import ClienteFormModal
 
 
 class ClientesFrame(ctk.CTkFrame):
@@ -158,123 +159,22 @@ class ClientesFrame(ctk.CTkFrame):
     # MODAL: Registrar / Editar Lector
     # -------------------------------------------------------------------------
     def _open_nuevo_cliente_modal(self):
-        self._open_cliente_form_modal(is_edit=False)
+        ClienteFormModal(
+            self,
+            cliente_ctrl=self.cliente_ctrl,
+            is_edit=False,
+            on_success=lambda *_: self.refresh_clientes(),
+        )
 
     def _open_editar_cliente_modal(self):
         selected = self.table.get_selected_row()
         if not selected:
             Alerts.show_warning("Selección", "Por favor seleccione un lector para editar.", self)
             return
-        self._open_cliente_form_modal(is_edit=True, data=selected)
-
-    def _open_cliente_form_modal(self, is_edit: bool, data: dict = None):
-        modal = ctk.CTkToplevel(self)
-        modal.title("Editar Lector" if is_edit else "Registrar Nuevo Lector")
-        modal.geometry("480x560")
-        modal.minsize(450, 520)
-        modal.grab_set()
-
-        lbl_modal = ctk.CTkLabel(
-            modal,
-            text="Modificación de Lector" if is_edit else "Nuevo Registro de Lector",
-            font=ctk.CTkFont(size=16, weight="bold"),
+        ClienteFormModal(
+            self,
+            cliente_ctrl=self.cliente_ctrl,
+            is_edit=True,
+            data=selected,
+            on_success=lambda *_: self.refresh_clientes(),
         )
-        lbl_modal.pack(pady=(16, 12))
-
-        frame = ctk.CTkFrame(modal, fg_color="transparent")
-        frame.pack(fill="both", expand=True, padx=24, pady=6)
-
-        # DNI
-        ctk.CTkLabel(frame, text="DNI (8 dígitos) *:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_dni = ctk.CTkEntry(frame, placeholder_text="ej. 71234567")
-        if is_edit and data:
-            entry_dni.insert(0, str(data.get("DNI", "")))
-            entry_dni.configure(state="disabled")
-        entry_dni.pack(fill="x", pady=(0, 6))
-
-        # Nombres
-        ctk.CTkLabel(frame, text="Nombres *:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_nombres = ctk.CTkEntry(frame, placeholder_text="ej. Juan Carlos")
-        entry_nombres.pack(fill="x", pady=(0, 6))
-
-        # Apellidos
-        ctk.CTkLabel(frame, text="Apellidos *:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_apellidos = ctk.CTkEntry(frame, placeholder_text="ej. Pérez Gómez")
-        entry_apellidos.pack(fill="x", pady=(0, 6))
-
-        if is_edit and data:
-            nombre_completo = str(data.get("NombreCompleto", "")).split(" ", 1)
-            entry_nombres.insert(0, nombre_completo[0] if len(nombre_completo) > 0 else "")
-            entry_apellidos.insert(0, nombre_completo[1] if len(nombre_completo) > 1 else "")
-
-        # Teléfono
-        ctk.CTkLabel(frame, text="Teléfono:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_tel = ctk.CTkEntry(frame, placeholder_text="ej. 987654321")
-        if is_edit and data and data.get("Telefono"):
-            entry_tel.insert(0, str(data.get("Telefono")))
-        entry_tel.pack(fill="x", pady=(0, 6))
-
-        # Correo
-        ctk.CTkLabel(frame, text="Correo Electrónico:", anchor="w").pack(fill="x", pady=(4, 2))
-        entry_correo = ctk.CTkEntry(frame, placeholder_text="ej. juan@email.com")
-        if is_edit and data and data.get("Correo"):
-            entry_correo.insert(0, str(data.get("Correo")))
-        entry_correo.pack(fill="x", pady=(0, 6))
-
-        # Estado con búsqueda
-        ctk.CTkLabel(frame, text="Estado del Lector *:", anchor="w").pack(fill="x", pady=(4, 2))
-        estados = self.cliente_ctrl.get_estados_clientes()
-        est_names = [e.nombre_estado for e in estados]
-        cb_est = SearchableComboBox(frame, values=est_names, placeholder_text="Seleccione estado...")
-        cb_est.pack(fill="x", pady=(0, 14))
-        if is_edit and data and data.get("Estado"):
-            cb_est.set(str(data.get("Estado")))
-        elif "Habilitado" in est_names:
-            cb_est.set("Habilitado")
-
-        def _guardar():
-            dni_val = entry_dni.get().strip() if not is_edit else str(data.get("DNI", ""))
-            nombres_val = entry_nombres.get().strip()
-            apellidos_val = entry_apellidos.get().strip()
-            tel_val = entry_tel.get().strip()
-            correo_val = entry_correo.get().strip()
-
-            est_sel = cb_est.get()
-            id_estado = next((e.id_estado for e in estados if e.nombre_estado == est_sel), 10)
-
-            if is_edit:
-                id_cliente = int(data.get("IdCliente", 0))
-                ok, msg = self.cliente_ctrl.actualizar_cliente(
-                    id_cliente=id_cliente,
-                    dni=dni_val,
-                    nombres=nombres_val,
-                    apellidos=apellidos_val,
-                    telefono=tel_val,
-                    correo=correo_val,
-                    id_estado=id_estado,
-                )
-            else:
-                ok, msg = self.cliente_ctrl.registrar_cliente(
-                    dni=dni_val,
-                    nombres=nombres_val,
-                    apellidos=apellidos_val,
-                    telefono=tel_val,
-                    correo=correo_val,
-                    id_estado=id_estado,
-                )
-
-            if ok:
-                Alerts.show_info("Éxito", msg, modal)
-                modal.destroy()
-                self.refresh_clientes()
-            else:
-                Alerts.show_error("Validación", msg, modal)
-
-        btn_action = ctk.CTkButton(
-            modal,
-            text="Guardar Cambios" if is_edit else "Registrar Lector",
-            command=_guardar,
-            fg_color="#10B981" if not is_edit else "#1F4E79",
-            height=38,
-        )
-        btn_action.pack(fill="x", padx=24, pady=(0, 16))
