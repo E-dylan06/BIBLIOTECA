@@ -1,0 +1,23 @@
+# Entorno virtual y dependencias
+.venv/
+env/
+venv/
+ENV/
+
+# Python Cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Archivos de entorno y credenciales sensibles
+.env
+
+# Archivos temporales de reportes
+reportes_generados/
+
+# Editores y SO
+.vscode/
+.idea/
+Thumbs.db
+Desktop.ini
+.DS_Store
