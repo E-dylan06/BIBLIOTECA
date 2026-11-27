@@ -120,7 +120,7 @@ class ClientesFrame(ctk.CTkFrame):
     def refresh_clientes(self):
         search = self.entry_search.get().strip() or None
         df = self.cliente_ctrl.get_clientes_df(search)
-        self.table.load_dataframe(df)
+        self.table.load_dataframe(df, hide_columns=["IdCliente"])
 
     def _toggle_estado_cliente(self):
         selected = self.table.get_selected_row()

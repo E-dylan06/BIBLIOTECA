@@ -122,8 +122,11 @@ class ReportesFrame(ctk.CTkFrame):
         self._actualizar_tabla(df_filtrado)
 
     def _actualizar_tabla(self, df: pd.DataFrame):
-        self.table.load_dataframe(df)
-        self.lbl_stats.configure(text=f"Registros: {len(df)}")
+        self.table.load_dataframe(
+            df,
+            hide_columns=["ID Préstamo", "IdPrestamo", "IdEdicion", "IdCliente", "IdEjemplar"],
+        )
+        self.lbl_stats.configure(text=f"Total: {len(df)} registros")
 
     def _exportar_excel(self):
         if self._df_actual.empty:

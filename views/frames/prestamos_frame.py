@@ -124,10 +124,10 @@ class PrestamosFrame(ctk.CTkFrame):
     def refresh_prestamos(self):
         search = self.entry_search.get().strip() or None
         df_activos = self.prestamo_ctrl.get_prestamos_activos_df(search)
-        self.table_activos.load_dataframe(df_activos)
+        self.table_activos.load_dataframe(df_activos, hide_columns=["IdPrestamo"])
 
         df_hist = self.prestamo_ctrl.get_historial_df(search)
-        self.table_historial.load_dataframe(df_hist)
+        self.table_historial.load_dataframe(df_hist, hide_columns=["IdPrestamo"])
 
     # -------------------------------------------------------------------------
     # MODAL: Registrar Préstamo (con validación de Trigger de SQL Server)

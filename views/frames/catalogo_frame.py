@@ -129,95 +129,7 @@ class CatalogoFrame(ctk.CTkFrame):
         tab_stock.grid_columnconfigure(0, weight=1)
 
         self.table_stock = TableView(tab_stock, fg_color="transparent")
-        self.table_stock.grid(row=0, column=0, sticky="nsew", padx=4, pady=(4, 0))
-
-        # Barra de Paginación para Catálogo y Stock
-        pag_frame = ctk.CTkFrame(tab_stock, fg_color="#14171C", corner_radius=6, height=42)
-        pag_frame.grid(row=1, column=0, sticky="ew", padx=4, pady=(4, 4))
-        pag_frame.grid_columnconfigure(0, weight=1)
-
-        # Información izquierda: "Mostrando X-Y de Z libros"
-        self.lbl_page_info = ctk.CTkLabel(
-            pag_frame,
-            text="Mostrando 0 de 0 registros",
-            font=ctk.CTkFont(size=11),
-            text_color="#9CA3AF",
-        )
-        self.lbl_page_info.grid(row=0, column=0, sticky="w", padx=12, pady=6)
-
-        # Controles derecha: selector de tamaño de página y botones
-        controls_right = ctk.CTkFrame(pag_frame, fg_color="transparent")
-        controls_right.grid(row=0, column=1, sticky="e", padx=8, pady=4)
-
-        ctk.CTkLabel(
-            controls_right,
-            text="Filas por pág:",
-            font=ctk.CTkFont(size=11),
-            text_color="#9CA3AF",
-        ).pack(side="left", padx=(0, 4))
-
-        self.cb_page_size = ctk.CTkComboBox(
-            controls_right,
-            values=["5", "10", "20", "50"],
-            width=70,
-            height=28,
-            state="readonly",
-            command=self._on_page_size_changed,
-        )
-        self.cb_page_size.set("10")
-        self.cb_page_size.pack(side="left", padx=(0, 12))
-
-        self.btn_first = ctk.CTkButton(
-            controls_right,
-            text="«",
-            width=30,
-            height=28,
-            fg_color="#1F4E79",
-            hover_color="#153655",
-            command=lambda: self._go_to_page(1),
-        )
-        self.btn_first.pack(side="left", padx=2)
-
-        self.btn_prev = ctk.CTkButton(
-            controls_right,
-            text="‹ Anterior",
-            width=80,
-            height=28,
-            fg_color="#1F4E79",
-            hover_color="#153655",
-            command=lambda: self._change_page(-1),
-        )
-        self.btn_prev.pack(side="left", padx=2)
-
-        self.lbl_page_number = ctk.CTkLabel(
-            controls_right,
-            text="Pág. 1 de 1",
-            font=ctk.CTkFont(size=11, weight="bold"),
-            text_color="#FFFFFF",
-        )
-        self.lbl_page_number.pack(side="left", padx=8)
-
-        self.btn_next = ctk.CTkButton(
-            controls_right,
-            text="Siguiente ›",
-            width=80,
-            height=28,
-            fg_color="#1F4E79",
-            hover_color="#153655",
-            command=lambda: self._change_page(1),
-        )
-        self.btn_next.pack(side="left", padx=2)
-
-        self.btn_last = ctk.CTkButton(
-            controls_right,
-            text="»",
-            width=30,
-            height=28,
-            fg_color="#1F4E79",
-            hover_color="#153655",
-            command=self._go_to_last_page,
-        )
-        self.btn_last.pack(side="left", padx=2)
+        self.table_stock.grid(row=0, column=0, sticky="nsew", padx=4, pady=4)
 
         tab_ejemplares = self.tabview.add("Inventario Individual de Ejemplares")
         tab_ejemplares.grid_rowconfigure(0, weight=1)
@@ -239,10 +151,7 @@ class CatalogoFrame(ctk.CTkFrame):
         self.cb_categoria.set("Todas las Categorías")
         self.refresh_catalogo()
 
-    def refresh_catalogo(self, reset_page: bool = True):
-        if reset_page:
-            self._current_page = 1
-
+    def refresh_catalogo(self):
         search = self.entry_search.get().strip() or None
         cat_nombre = self.cb_categoria.get()
         id_categoria = None
@@ -252,80 +161,11 @@ class CatalogoFrame(ctk.CTkFrame):
                     id_categoria = c.id_categoria
                     break
 
-        self._df_stock_total = self.catalogo_ctrl.get_catalogo_stock(search, id_categoria)
-        self._render_stock_page()
+        df_stock = self.catalogo_ctrl.get_catalogo_stock(search, id_categoria)
+        self.table_stock.load_dataframe(df_stock, hide_columns=["IdEdicion"])
 
         df_ej = self.catalogo_ctrl.get_ejemplares_df(search=search)
-        self.table_ejemplares.load_dataframe(df_ej)
-
-    def _render_stock_page(self):
-        if self._df_stock_total is None or self._df_stock_total.empty:
-            self.table_stock.clear()
-            self.lbl_page_info.configure(text="Mostrando 0 de 0 registros")
-            self.lbl_page_number.configure(text="Pág. 0 de 0")
-            self.btn_first.configure(state="disabled")
-            self.btn_prev.configure(state="disabled")
-            self.btn_next.configure(state="disabled")
-            self.btn_last.configure(state="disabled")
-            return
-
-        total_rows = len(self._df_stock_total)
-        total_pages = max(1, math.ceil(total_rows / self._page_size))
-
-        if self._current_page > total_pages:
-            self._current_page = total_pages
-        elif self._current_page < 1:
-            self._current_page = 1
-
-        start_idx = (self._current_page - 1) * self._page_size
-        end_idx = min(start_idx + self._page_size, total_rows)
-
-        # Slice de filas de la página actual
-        df_page = self._df_stock_total.iloc[start_idx:end_idx].copy()
-
-        # Quitar columna IdEdicion si existe
-        if "IdEdicion" in df_page.columns:
-            df_page = df_page.drop(columns=["IdEdicion"])
-
-        # Insertar contador de filas consecutivo continuo
-        consecutivos = list(range(start_idx + 1, end_idx + 1))
-        df_page.insert(0, "N°", consecutivos)
-
-        self.table_stock.load_dataframe(df_page)
-
-        # Actualizar etiquetas de paginación
-        self.lbl_page_info.configure(
-            text=f"Mostrando {start_idx + 1} - {end_idx} de {total_rows} registros"
-        )
-        self.lbl_page_number.configure(text=f"Pág. {self._current_page} de {total_pages}")
-
-        # Habilitar o deshabilitar botones
-        self.btn_first.configure(state="normal" if self._current_page > 1 else "disabled")
-        self.btn_prev.configure(state="normal" if self._current_page > 1 else "disabled")
-        self.btn_next.configure(state="normal" if self._current_page < total_pages else "disabled")
-        self.btn_last.configure(state="normal" if self._current_page < total_pages else "disabled")
-
-    def _change_page(self, delta: int):
-        self._current_page += delta
-        self._render_stock_page()
-
-    def _go_to_page(self, page: int):
-        self._current_page = page
-        self._render_stock_page()
-
-    def _go_to_last_page(self):
-        if self._df_stock_total is not None and not self._df_stock_total.empty:
-            total_pages = max(1, math.ceil(len(self._df_stock_total) / self._page_size))
-            self._current_page = total_pages
-            self._render_stock_page()
-
-    def _on_page_size_changed(self, new_size_str: str):
-        try:
-            self._page_size = int(new_size_str)
-            self._current_page = 1
-            self._render_stock_page()
-        except ValueError:
-            pass
+        self.table_ejemplares.load_dataframe(df_ej, hide_columns=["IdEjemplar"])
 
     # -------------------------------------------------------------------------
     # MODAL: Nuevo Libro con Edición y Autores

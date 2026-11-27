@@ -110,6 +110,6 @@ class DashboardFrame(ctk.CTkFrame):
         self.card_atrasados.update_value(kpis["prestamos_atrasados"], "Requieren notificación al lector")
         self.card_no_operativos.update_value(kpis["no_operativos"], "Fuera de circulación")
 
-        # 2. Cargar tabla de préstamos activos
+        # 2. Cargar tabla de préstamos activos con paginación y ocultando Id técnico
         df = self.prestamo_ctrl.get_prestamos_activos_df()
-        self.table.load_dataframe(df)
+        self.table.load_dataframe(df, hide_columns=["IdPrestamo"])
