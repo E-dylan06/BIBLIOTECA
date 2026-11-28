@@ -41,3 +41,11 @@ class AuthController:
 
     def logout(self):
         AuthController.set_current_user(None)
+
+    def es_admin(self) -> bool:
+        u = self.get_current_user()
+        return u.es_admin if u else False
+
+    def es_bibliotecario(self) -> bool:
+        u = self.get_current_user()
+        return u.es_bibliotecario if u else False

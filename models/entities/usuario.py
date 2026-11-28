@@ -22,6 +22,10 @@ class Usuario:
     fecha_creacion: Optional[datetime] = None
 
     @property
+    def username(self) -> str:
+        return self.nombre_usuario
+
+    @property
     def es_admin(self) -> bool:
         return (self.nombre_rol or "").lower() == "administrador"
 

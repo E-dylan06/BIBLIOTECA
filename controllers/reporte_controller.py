@@ -32,6 +32,10 @@ class ReporteController:
         else:
             return pd.DataFrame()
 
+    def get_reporte_df(self, tipo_reporte: str) -> pd.DataFrame:
+        """Alias conveniente para get_dataframe_reporte."""
+        return self.get_dataframe_reporte(tipo_reporte)
+
     def exportar_reporte_excel(self, tipo_reporte: str, file_path: str) -> Tuple[bool, str]:
         if tipo_reporte not in self.TIPOS_REPORTE:
             return False, "Tipo de reporte no reconocido."
@@ -49,3 +53,7 @@ class ReporteController:
             return True, f"Reporte exportado exitosamente a:\n{file_path}"
         except Exception as e:
             return False, f"Error al generar archivo Excel: {e}"
+
+    def exportar_excel(self, tipo_reporte: str, file_path: str) -> Tuple[bool, str]:
+        """Alias conveniente para exportar_reporte_excel."""
+        return self.exportar_reporte_excel(tipo_reporte, file_path)

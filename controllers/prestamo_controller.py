@@ -50,10 +50,15 @@ class PrestamoController:
         )
 
     def devolver_prestamo(
-        self, id_prestamo: int, observaciones_devolucion: Optional[str] = None
+        self,
+        id_prestamo: int,
+        observaciones_devolucion: Optional[str] = None,
+        observaciones: Optional[str] = None,
     ) -> Tuple[bool, str]:
         if not id_prestamo or id_prestamo <= 0:
             return False, "Identificador de préstamo no válido."
 
+        obs = observaciones_devolucion if observaciones_devolucion is not None else observaciones
+
         # El trigger TR_DevolverEjemplar liberará el ejemplar físico en SQL Server automáticamente
-        return self.prestamo_dao.devolver_prestamo(id_prestamo, observaciones_devolucion)
+        return self.prestamo_dao.devolver_prestamo(id_prestamo, obs)

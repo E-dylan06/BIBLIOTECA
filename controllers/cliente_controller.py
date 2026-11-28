@@ -26,9 +26,9 @@ class ClienteController:
         dni: str,
         nombres: str,
         apellidos: str,
-        telefono: Optional[str],
-        correo: Optional[str],
-        id_estado: int,
+        telefono: Optional[str] = None,
+        correo: Optional[str] = None,
+        id_estado: int = 10,
     ) -> Tuple[bool, str]:
         ok, msg = Validators.validate_dni(dni)
         if not ok:

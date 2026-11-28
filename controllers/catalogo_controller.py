@@ -16,6 +16,11 @@ class CatalogoController:
     ) -> pd.DataFrame:
         return self.catalogo_dao.get_catalogo_stock_df(search, id_categoria)
 
+    def get_catalogo_df(
+        self, search: Optional[str] = None, id_categoria: Optional[int] = None
+    ) -> pd.DataFrame:
+        return self.get_catalogo_stock(search, id_categoria)
+
     def get_ejemplares_df(
         self, id_edicion: Optional[int] = None, search: Optional[str] = None
     ) -> pd.DataFrame:
@@ -49,12 +54,12 @@ class CatalogoController:
         id_editorial: int,
         id_idioma: int,
         isbn: str,
-        numero_edicion: str,
-        anio_publicacion_str: str,
-        numero_paginas_str: Optional[str],
-        resumen: Optional[str],
-        resena: Optional[str],
-        id_autores: List[int],
+        numero_edicion: str = "1ra Edición",
+        anio_publicacion_str: str = "2024",
+        numero_paginas_str: Optional[str] = None,
+        resumen: Optional[str] = None,
+        resena: Optional[str] = None,
+        id_autores: Optional[List[int]] = None,
     ) -> Tuple[bool, str]:
         # Validaciones de entrada
         ok, msg = Validators.validate_required(titulo, "Título")
@@ -144,3 +149,20 @@ class CatalogoController:
             return False, "No se encontró el ejemplar especificado."
         except Exception as e:
             return False, f"Error al actualizar estado: {e}"
+
+    def existe_isbn(self, isbn: str) -> bool:
+        """Verifica si ya existe una edición registrada con dicho ISBN."""
+        return self.catalogo_dao.existe_isbn(isbn)
+
+    def cambiar_estado_ejemplar(
+        self,
+        id_ejemplar: int,
+        id_estado: Optional[int] = None,
+        id_nuevo_estado: Optional[int] = None,
+        observacion: Optional[str] = None,
+    ) -> Tuple[bool, str]:
+        """Actualiza el estado físico de un ejemplar."""
+        target_id = id_estado if id_estado is not None else id_nuevo_estado
+        if target_id is None:
+            return False, "Debe especificar el nuevo estado del ejemplar."
+        return self.actualizar_estado_ejemplar(id_ejemplar, target_id, observacion)
