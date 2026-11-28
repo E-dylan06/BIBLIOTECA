@@ -203,15 +203,20 @@ SELECT
     le.Resumen,
     le.ResenaEditorial,
     ISNULL(
-        STRING_AGG(a.Nombre + ' ' + a.Apellido, ', ') WITHIN GROUP (ORDER BY ea.RolAutor, a.Apellido),
+        (
+            SELECT STRING_AGG(a.Nombres + ' ' + a.Apellidos, ', ')
+            FROM dbo.EdicionAutores ea
+            JOIN dbo.Autores a ON ea.IdAutor = a.IdAutor
+            WHERE ea.IdEdicion = le.IdEdicion
+        ),
         'Sin autor asignado'
     ) AS Autores,
-    COUNT(ej.IdEjemplar) AS TotalEjemplaresFisicos,
-    SUM(CASE WHEN est.NombreEstado = 'Disponible' THEN 1 ELSE 0 END) AS Disponibles,
-    SUM(CASE WHEN est.NombreEstado = 'Prestado' THEN 1 ELSE 0 END) AS Prestados,
-    SUM(CASE WHEN est.NombreEstado IN ('Dañado', 'Mantenimiento', 'En Reposición', 'Baja') THEN 1 ELSE 0 END) AS NoOperativos,
+    ISNULL(stock.TotalEjemplaresFisicos, 0) AS TotalEjemplaresFisicos,
+    ISNULL(stock.Disponibles, 0) AS Disponibles,
+    ISNULL(stock.Prestados, 0) AS Prestados,
+    ISNULL(stock.NoOperativos, 0) AS NoOperativos,
     CASE 
-        WHEN SUM(CASE WHEN est.NombreEstado = 'Disponible' THEN 1 ELSE 0 END) > 0 THEN 'Disponible'
+        WHEN ISNULL(stock.Disponibles, 0) > 0 THEN 'Disponible'
         ELSE 'Agotado'
     END AS EstadoDisponibilidad
 FROM dbo.LibroEdiciones le
@@ -219,22 +224,16 @@ JOIN dbo.Libros l ON le.IdLibro = l.IdLibro
 JOIN dbo.Categorias c ON l.IdCategoria = c.IdCategoria
 JOIN dbo.Editoriales ed ON le.IdEditorial = ed.IdEditorial
 JOIN dbo.Idiomas i ON le.IdIdioma = i.IdIdioma
-LEFT JOIN dbo.EdicionAutores ea ON le.IdEdicion = ea.IdEdicion
-LEFT JOIN dbo.Autores a ON ea.IdAutor = a.IdAutor
-LEFT JOIN dbo.Ejemplares ej ON le.IdEdicion = ej.IdEdicion
-LEFT JOIN dbo.Estados est ON ej.IdEstado = est.IdEstado
-GROUP BY 
-    le.IdEdicion,
-    le.IdLibro,
-    l.Titulo,
-    c.NombreCategoria,
-    ed.NombreEditorial,
-    i.NombreIdioma,
-    le.ISBN,
-    le.NumeroEdicion,
-    le.AnioPublicacion,
-    le.Resumen,
-    le.ResenaEditorial;
+OUTER APPLY (
+    SELECT 
+        COUNT(ej.IdEjemplar) AS TotalEjemplaresFisicos,
+        SUM(CASE WHEN est.NombreEstado = 'Disponible' THEN 1 ELSE 0 END) AS Disponibles,
+        SUM(CASE WHEN est.NombreEstado = 'Prestado' THEN 1 ELSE 0 END) AS Prestados,
+        SUM(CASE WHEN est.NombreEstado IN ('Dañado', 'Mantenimiento', 'En Reposición', 'Baja') THEN 1 ELSE 0 END) AS NoOperativos
+    FROM dbo.Ejemplares ej
+    JOIN dbo.Estados est ON ej.IdEstado = est.IdEstado
+    WHERE ej.IdEdicion = le.IdEdicion
+) stock;
 GO
 
 -- Vista: VW_PrestamosActivos
